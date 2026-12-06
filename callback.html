@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6efe3">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="same-origin">
+  <title>知乎登录回调 · 春城有灵</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23fffdf8'/%3E%3Cstop offset='54%25' stop-color='%23e4c38e'/%3E%3Cstop offset='100%25' stop-color='%23b89cf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23070b15'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%23e4c38e' stroke-opacity='.38' stroke-width='2'/%3E%3Cpolygon points='32,8 37,27 56,32 37,37 32,56 27,37 8,32 27,27' fill='url(%23g)'/%3E%3C/svg%3E">
+  <style>
+    @font-face {
+      font-family: "Cormorant Garamond";
+      font-style: normal;
+      font-weight: 300 700;
+      font-display: swap;
+      src: url(kmedia/fonts/cormorant-garamond-latin.woff2) format("woff2");
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    @font-face {
+      font-family: "Cormorant Garamond";
+      font-style: italic;
+      font-weight: 400;
+      font-display: swap;
+      src: url(kmedia/fonts/cormorant-garamond-italic-latin.woff) format("woff");
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+
+    :root {
+      color-scheme: light;
+      --bg: #f6efe3;
+      --ink: #241d16;
+      --ink-soft: #4f4337;
+      --muted: #7b6c5c;
+      --gold: #a67230;
+      --gold-bright: #c58d40;
+      --gold-soft: rgba(166, 114, 48, 0.11);
+      --gold-line: rgba(166, 114, 48, 0.28);
+      --line: rgba(74, 52, 28, 0.11);
+      --aura: #8b6ec7;
+      --serif: "Noto Serif SC", "Songti SC", "STSong", "Source Han Serif SC", "Noto Serif CJK SC", "SimSun", Georgia, serif;
+      --display-en: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+      --sans: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(28px, env(safe-area-inset-top)) 20px max(28px, env(safe-area-inset-bottom));
+      color: var(--ink);
+      font: 400 15.5px/1.75 var(--sans);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 84% 46% at 14% -8%, rgba(235, 196, 134, 0.30), transparent 64%),
+        radial-gradient(ellipse 62% 40% at 88% 6%, rgba(214, 176, 132, 0.18), transparent 58%),
+        linear-gradient(180deg, #f8f2e7 0%, #f5ede0 50%, #efe5d4 100%);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::selection { background: var(--gold); color: #0e0d0c; }
+    :focus { outline: none; }
+    :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
+
+    .wrap {
+      width: min(440px, 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .wordmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--ink);
+      text-decoration: none;
+      font: 600 18px/1.2 var(--serif);
+      letter-spacing: 0.16em;
+    }
+    .wordmark small {
+      display: block;
+      margin-top: 3px;
+      font: 500 10px/1.3 var(--display-en);
+      letter-spacing: 0.32em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+    .brand-spark {
+      width: 18px;
+      height: 18px;
+      flex: none;
+      background: linear-gradient(135deg, #fffdf8 8%, var(--gold) 58%, var(--aura) 100%);
+      clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+      filter: drop-shadow(0 0 10px rgba(228, 195, 142, 0.42));
+    }
+
+    .card {
+      width: 100%;
+      text-align: center;
+      padding: 36px 28px 28px;
+      border-radius: 22px;
+      border: 1px solid var(--gold-line);
+      background: rgba(254, 250, 243, 0.92);
+      box-shadow: 0 28px 72px rgba(62, 40, 16, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    }
+
+    .seal {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 18px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 1px solid var(--gold-line);
+      background:
+        radial-gradient(circle at 35% 30%, rgba(255, 253, 248, 0.95), rgba(166, 114, 48, 0.12) 62%, rgba(139, 110, 199, 0.08));
+      color: var(--gold);
+    }
+    .seal svg { width: 28px; height: 28px; display: block; }
+    .card[data-state="ok"] .seal {
+      color: #3d2a12;
+      background: linear-gradient(145deg, #f8efe0, #e7c48a 58%, #c9a4ef);
+      border-color: rgba(255, 250, 240, 0.7);
+    }
+    .card[data-state="err"] .seal {
+      color: #7a3b2e;
+      background: rgba(154, 74, 50, 0.08);
+      border-color: rgba(154, 74, 50, 0.28);
+    }
+
+    .eyebrow {
+      margin: 0;
+      font: 600 12px/1.4 var(--display-en);
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    h1 {
+      margin: 10px 0 0;
+      font: 700 32px/1.25 var(--serif);
+      letter-spacing: 0.14em;
+    }
+    .lead {
+      margin: 14px 0 0;
+      color: var(--ink-soft);
+      font-size: 15px;
+      overflow-wrap: anywhere;
+      text-wrap: pretty;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-top: 26px;
+    }
+    .primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 10px 28px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 250, 240, 0.45);
+      background: linear-gradient(135deg, #f8efe0 0%, color-mix(in srgb, var(--gold) 72%, var(--aura)) 55%, var(--gold) 100%);
+      color: #12101c;
+      font: 600 14px/1 var(--sans);
+      letter-spacing: 0.12em;
+      text-decoration: none;
+      box-shadow: 0 10px 28px rgba(228, 195, 142, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      transition: transform 0.28s var(--ease), filter 0.25s ease;
+    }
+    .primary:hover { transform: translateY(-2px); filter: brightness(1.04); }
+    .primary:active { transform: translateY(0); }
+
+    .hint {
+      margin: 0;
+      color: var(--gold);
+      font-size: 12.5px;
+      letter-spacing: 0.08em;
+    }
+    .cancel {
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--muted);
+      font: inherit;
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      min-height: 36px;
+    }
+
+    noscript .lead { margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <a class="wordmark" href="./">
+      <span class="brand-spark" aria-hidden="true"></span>
+      <span>春城有灵<small>Kunming Alive</small></span>
+    </a>
+
+    <section class="card" id="card" data-state="idle" aria-live="polite">
+      <div class="seal" id="seal" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M24 6l3.2 10.2L38 20l-10.8 3.8L24 34l-3.2-10.2L10 20l10.8-3.8L24 6z"/>
+        </svg>
+      </div>
+      <p class="eyebrow">Zhihu Login</p>
+      <h1 id="title">知乎登录回调</h1>
+      <p class="lead" id="lead">这是知乎登录的回调页面。完成授权后，知乎会把你带回这里。</p>
+      <div class="actions">
+        <a class="primary" id="home" href="./">返回首页</a>
+        <p class="hint" id="hint" hidden></p>
+        <button class="cancel" id="cancel" type="button" hidden>取消自动返回</button>
+      </div>
+      <noscript>
+        <p class="lead">请启用 JavaScript，以便接收并暂存知乎返回的授权结果。</p>
+      </noscript>
+    </section>
+  </main>
+
+  <!--
+    用授权码换取 access_token 必须在后端完成。
+    不要把 client_secret / Access Secret 写进这个页面，也不要在浏览器里调用知乎的令牌接口。
+    本页只把 code 与 state 写入 sessionStorage（键名 zhihu_oauth），供同一标签页里的首页稍后读取。
+  -->
+  <script>
+    (function () {
+      var STORAGE_KEY = "zhihu_oauth";
+      var HOME = "./";
+      var REDIRECT_SECONDS = 8;
+      var MAX_CODE = 2048;
+      var MAX_TEXT = 512;
+
+      var KNOWN_ERRORS = {
+        access_denied: "你已取消授权",
+        invalid_request: "授权请求无效",
+        unauthorized_client: "该应用未被允许使用此登录方式",
+        unsupported_response_type: "不支持的授权方式",
+        invalid_scope: "请求的权限无效",
+        server_error: "知乎服务暂时出错，请稍后再试",
+        temporarily_unavailable: "知乎服务暂时不可用，请稍后再试"
+      };
+
+      var SEAL = {
+        idle: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6l3.2 10.2L38 20l-10.8 3.8L24 34l-3.2-10.2L10 20l10.8-3.8L24 6z"/></svg>',
+        ok: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 25l7 7 13-15"/></svg>',
+        err: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M16 16l16 16M32 16L16 32"/></svg>'
+      };
+
+      var card = document.getElementById("card");
+      var seal = document.getElementById("seal");
+      var title = document.getElementById("title");
+      var lead = document.getElementById("lead");
+      var hint = document.getElementById("hint");
+      var cancel = document.getElementById("cancel");
+      var timer = null;
+      var left = REDIRECT_SECONDS;
+
+      function clip(value, max) {
+        var text = String(value == null ? "" : value).replace(/^\s+|\s+$/g, "");
+        return text.length > max ? text.slice(0, max) : text;
+      }
+
+      function paint(state, heading, message) {
+        card.setAttribute("data-state", state);
+        seal.innerHTML = SEAL[state] || SEAL.idle;
+        title.textContent = heading;
+        lead.textContent = message;
+        document.title = heading + " · 春城有灵";
+      }
+
+      function saveOauth(payload) {
+        try {
+          sessionStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function stopRedirect() {
+        if (timer) {
+          clearInterval(timer);
+          timer = null;
+        }
+        hint.hidden = true;
+        cancel.hidden = true;
+      }
+
+      function startRedirect() {
+        hint.hidden = false;
+        cancel.hidden = false;
+        hint.textContent = left + " 秒后自动返回首页";
+        timer = setInterval(function () {
+          left -= 1;
+          if (left <= 0) {
+            stopRedirect();
+            window.location.href = HOME;
+            return;
+          }
+          hint.textContent = left + " 秒后自动返回首页";
+        }, 1000);
+      }
+
+      cancel.addEventListener("click", stopRedirect);
+
+      var params = new URLSearchParams(window.location.search);
+      var code = clip(params.get("code"), MAX_CODE);
+      var state = clip(params.get("state"), MAX_TEXT);
+      var error = clip(params.get("error"), MAX_TEXT);
+      var errorDescription = clip(params.get("error_description"), MAX_TEXT);
+      var codeTooLong = (params.get("code") || "").length > MAX_CODE;
+
+      if (!code && !state && !error && !errorDescription) {
+        return;
+      }
+
+      var failed = Boolean(error || errorDescription || codeTooLong || !code);
+      var friendly = KNOWN_ERRORS[error] || "";
+      var detail = "";
+      var saved = false;
+      var storedError = "";
+      var storedDescription = "";
+
+      if (codeTooLong) {
+        detail = "返回的授权码异常，未予保存。";
+      } else if (friendly && errorDescription && errorDescription !== friendly) {
+        detail = friendly + "。" + errorDescription;
+      } else if (friendly) {
+        detail = friendly + "。";
+      } else if (errorDescription) {
+        detail = errorDescription;
+      } else if (error) {
+        detail = "知乎返回了错误（" + error + "）。";
+      } else {
+        detail = "这次回调没有带回授权码。";
+      }
+
+      if (failed && !codeTooLong) {
+        storedError = error;
+        storedDescription = errorDescription;
+        if (!storedError && !storedDescription) {
+          storedError = "missing_code";
+          storedDescription = "未收到授权码";
+        }
+      }
+
+      if (!codeTooLong) {
+        saved = saveOauth({
+          code: failed ? "" : code,
+          state: state,
+          error: storedError,
+          error_description: storedDescription,
+          savedAt: Date.now()
+        });
+      }
+
+      if (!failed) {
+        paint(
+          "ok",
+          "授权成功",
+          saved
+            ? "知乎已完成授权。授权码已保存在本次浏览器会话中。"
+            : "知乎已完成授权，但浏览器未能保存授权码。请检查是否禁用了站点数据，然后重新授权。"
+        );
+      } else {
+        paint("err", "授权失败", detail);
+      }
+
+      if (saved && !failed) {
+        try {
+          history.replaceState(null, "", "callback.html");
+        } catch (err) {}
+        startRedirect();
+      }
+    })();
+  </script>
+</body>
+</html>
