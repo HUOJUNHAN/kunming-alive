@@ -18,3 +18,7 @@
 - 纯静态页面，入口为根目录 `index.html`，素材在 `kmedia/`。
 - 摄像头手势功能需要 HTTPS 与浏览器摄像头授权；不授权也可以正常浏览。
 - GitHub Pages 在中国大陆部分网络下访问可能较慢。
+
+## 宣传片
+
+在线观看：https://huojunhan.github.io/kunming-alive/video.html

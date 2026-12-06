@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>春城有灵 · 宣传片</title>
+<meta property="og:title" content="春城有灵 · 宣传片">
+<meta property="og:image" content="https://huojunhan.github.io/kunming-alive/promo-poster.jpg">
+<style>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box;margin:0}
+  body{min-height:100vh;background:radial-gradient(120% 80% at 50% 0%,#2a2350 0%,#120f22 60%,#0b0916 100%);color:#f3eadb;font-family:"Songti SC","Noto Serif SC","Source Han Serif SC",serif;display:flex;flex-direction:column;align-items:center;padding:max(24px,env(safe-area-inset-top)) 16px max(32px,env(safe-area-inset-bottom))}
+  h1{font-size:clamp(26px,6vw,40px);letter-spacing:.2em;margin:12px 0 4px;color:#f6d9a4}
+  .sub{font-size:13px;letter-spacing:.35em;color:#b9a9d6;margin-bottom:20px}
+  .player{width:min(100%,1080px);border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 0 1px rgba(246,217,164,.25)}
+  video{display:block;width:100%;height:auto;background:#000}
+  .links{margin:22px 0 8px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+  .links a{color:#1b1530;background:#f6d9a4;text-decoration:none;padding:12px 22px;border-radius:999px;font-size:15px;min-height:44px;display:inline-flex;align-items:center}
+  .links a.ghost{background:transparent;color:#f6d9a4;border:1px solid rgba(246,217,164,.5)}
+  footer{margin-top:32px;text-align:center;width:min(100%,720px)}
+  footer h2{font-size:14px;letter-spacing:.4em;color:#b9a9d6;font-weight:normal;margin-bottom:14px}
+  .credits{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .credits div{border:1px solid rgba(246,217,164,.28);border-radius:12px;padding:12px 8px;background:rgba(255,255,255,.03)}
+  .credits b{display:block;font-size:16px;color:#f6d9a4;margin-bottom:4px}
+  .credits span{font-size:12px;color:#cfc3e6}
+  @media (max-width:560px){.credits{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+  <h1>春城有灵</h1>
+  <div class="sub">KUNMING ALIVE · 宣传片</div>
+  <div class="player">
+    <video src="promo.mp4" poster="promo-poster.jpg" controls playsinline webkit-playsinline x5-playsinline preload="metadata"></video>
+  </div>
+  <div class="links">
+    <a href="./">进入春城有灵</a>
+    <a class="ghost" href="promo.mp4" download>下载视频</a>
+  </div>
+  <footer>
+    <h2>创作者 · CREATORS</h2>
+    <div class="credits">
+      <div><b>Han Horizon</b><span>主体构建</span></div>
+      <div><b>馨印</b><span>UI 交互优化</span></div>
+      <div><b>MTK</b><span>idea 提供</span></div>
+      <div><b>Amnesia.</b><span>idea 提供</span></div>
+    </div>
+  </footer>
+</body>
+</html>
